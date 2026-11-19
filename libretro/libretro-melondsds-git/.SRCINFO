@@ -1,0 +1,27 @@
+pkgbase = libretro-melondsds-git
+	pkgdesc = A remake of the libretro melonDS core that prioritizes standalone parity, reliability, and usability (libretro-core)
+	pkgver = 1.4.0.r0.gf394adb
+	pkgrel = 1
+	url = https://github.com/JesseTG/melonds-ds
+	arch = x86_64
+	groups = libretro-cores-git
+	license = GPL-3.0-or-later
+	makedepends = clang
+	makedepends = cmake
+	makedepends = git
+	makedepends = extra-cmake-modules
+	makedepends = linux-headers
+	makedepends = lld
+	makedepends = llvm
+	makedepends = ninja
+	makedepends = pkgconf
+	makedepends = python
+	depends = libglvnd
+	provides = libretro-melondsds
+	provides = libretro-core
+	conflicts = libretro-melondsds
+	options = !lto
+	source = libretro-melondsds::git+https://github.com/JesseTG/melonds-ds.git
+	sha256sums = SKIP
+
+pkgname = libretro-melondsds-git

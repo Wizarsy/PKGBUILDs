@@ -1,0 +1,21 @@
+diff --color -uraw a/rpcs3/rpcs3qt/gui_application.cpp c/rpcs3/rpcs3qt/gui_application.cpp
+--- a/rpcs3/rpcs3qt/gui_application.cpp	2026-10-22 07:20:04.412674030 -0300
++++ c/rpcs3/rpcs3qt/gui_application.cpp	2026-11-17 00:26:37.686322857 -0300
+@@ -369,7 +369,7 @@
+ 	m_qt_translators.clear();
+ 
+ 	const QString default_code = QLocale(QLocale::English).bcp47Name();
+-	const QString lang_path = QLibraryInfo::path(QLibraryInfo::TranslationsPath) + QStringLiteral("/");
++	const QString lang_path = QString{"/usr/share/rpcs3/translations/"};
+ 
+ 	// Load qt translation files
+ 	const QDir dir(lang_path);
+@@ -470,7 +470,7 @@
+ {
+ 	QStringList language_codes;
+ 
+-	const QString language_path = QLibraryInfo::path(QLibraryInfo::TranslationsPath);
++	const QString language_path = QString{"/usr/share/rpcs3/translations/"};
+ 	gui_log.notice("Checking languages in '%s'", language_path);
+ 
+ 	if (QFileInfo(language_path).isDir())

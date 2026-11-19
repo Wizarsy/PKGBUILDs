@@ -1,0 +1,79 @@
+# Maintainer: Filipe B. Madruga <filipemadruga@outlook.com>
+
+# shellcheck shell=bash
+# shellcheck disable=SC2164
+# shellcheck disable=SC2154
+# shellcheck disable=SC2034
+
+_pkgname=libretro-mgba
+pkgname=${_pkgname}-git
+pkgver=r10127.7a12d6d4b
+pkgrel=1
+pkgdesc='A Game Boy Advance Emulator (libretro-core)'
+groups=(
+  libretro-git
+  libretro-cores-git
+)
+arch=(x86_64)
+url=https://github.com/libretro/mgba
+license=(MPL-2.0)
+# depends=(retroarch-git)
+makedepends=(
+  clang
+  cmake
+  git
+  lld
+  llvm
+  ninja
+  pkgconf
+)
+provides=(
+  "$_pkgname"
+  libretro-core
+)
+conflicts=("$_pkgname")
+options=(!lto)
+source=("${_pkgname}::git+${url}.git")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd "$_pkgname"
+
+  printf "r%s.%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+build() {
+  CC=clang
+  CXX=clang++
+  LDFLAGS="${LDFLAGS} -fuse-ld=lld"
+
+  export CC CXX LDFLAGS
+
+  _cmake_default=(
+    -Wno-author
+    -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON
+    -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON
+    -DCMAKE_SKIP_RPATH=ON
+    -DCMAKE_BUILD_TYPE=Release
+    -DCMAKE_C_COMPILER="${CC}"
+    -DCMAKE_CXX_COMPILER="${CXX}"
+    -DCMAKE_C_FLAGS="${CFLAGS} -DNDEBUG"
+    -DCMAKE_CXX_FLAGS="${CXXFLAGS} -DNDEBUG"
+    -DCMAKE_EXE_LINKER_FLAGS="${LDFLAGS}"
+    -DCMAKE_MODULE_LINKER_FLAGS="${LDFLAGS}"
+    -DCMAKE_SHARED_LINKER_FLAGS="${LDFLAGS}"
+  )
+
+  cmake -S "$_pkgname" -B build -G Ninja \
+    "${_cmake_default[@]}" \
+    -DOpenGL_GL_PREFERENCE=GLVND \
+    -DBUILD_LIBRETRO=ON \
+    -DLIBMGBA_ONLY=ON
+  
+  cmake --build build
+}
+
+package() {
+  install -v -Dm644 -t "${pkgdir}/usr/lib/libretro/" \
+    "${srcdir}/build/mgba_libretro.so"
+}

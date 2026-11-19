@@ -1,0 +1,24 @@
+pkgbase = libretro-mgba-git
+	pkgdesc = A Game Boy Advance Emulator (libretro-core)
+	pkgver = r10127.7a12d6d4b
+	pkgrel = 1
+	url = https://github.com/libretro/mgba
+	arch = x86_64
+	groups = libretro-git
+	groups = libretro-cores-git
+	license = MPL-2.0
+	makedepends = clang
+	makedepends = cmake
+	makedepends = git
+	makedepends = lld
+	makedepends = llvm
+	makedepends = ninja
+	makedepends = pkgconf
+	provides = libretro-mgba
+	provides = libretro-core
+	conflicts = libretro-mgba
+	options = !lto
+	source = libretro-mgba::git+https://github.com/libretro/mgba.git
+	sha256sums = SKIP
+
+pkgname = libretro-mgba-git

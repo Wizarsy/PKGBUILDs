@@ -16,7 +16,7 @@ groups=(
 )
 arch=(x86_64)
 url=https://github.com/libretro/Genesis-Plus-GX
-license=(GPL-3.0-or-later)
+license=("custom: Non-commercial")
 # depends=(retroarch-git)
 makedepends=(
   clang
@@ -42,8 +42,6 @@ pkgver() {
 }
 
 build() {
-  cd "$_pkgname"
-
   CC=clang
   CXX=clang++
   LD="lld"
@@ -62,7 +60,7 @@ build() {
 
   export CC CXX LD CFLAGS CXX FLAGSLDFLAGS AR NM STRIP RANLIB OBJCOPY OBJDUMP DLLTOOL READELF ADDR2LINE
 
-  make -f Makefile.libretro
+  make -C "$_pkgname" -f Makefile.libretro
 }
 
 package() {

@@ -16,7 +16,7 @@ groups=(
 )
 arch=(x86_64)
 url=https://github.com/libretro/libretro-crocods
-license=(GPL-3.0-or-later)
+license=(MIT)
 # depends=(retroarch-git)
 makedepends=(
   clang

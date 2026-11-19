@@ -1,9 +1,10 @@
 pkgbase = retroarch-git
 	pkgdesc = Cross-platform, sophisticated frontend for the libretro API
-	pkgver = 1.22.2.r10864.gab6a34d
+	pkgver = 1.22.2.r11252.g40f8f9e
 	pkgrel = 1
 	url = https://github.com/libretro/RetroArch
 	arch = x86_64
+	groups = libretro-git
 	license = GPL-3.0-only
 	makedepends = clang
 	makedepends = check

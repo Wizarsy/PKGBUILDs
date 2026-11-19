@@ -16,7 +16,7 @@ groups=(
 )
 arch=(x86_64)
 url=https://github.com/DerKoun/bsnes-hd
-license=(GPL-3.0-or-later)
+license=(GPL-3.0-only)
 depends=(
   openmp
   # retroarch-git
@@ -53,8 +53,6 @@ prepare() {
 }
 
 build() {
-  cd "$_pkgname"
-
   CC=clang
   CXX=clang++
   CFLAGS="${CFLAGS} -DNDEBUG"
@@ -72,7 +70,7 @@ build() {
 
   export CC CXX CFLAGS CXX FLAGSLDFLAGS AR NM STRIP RANLIB OBJCOPY OBJDUMP DLLTOOL READELF ADDR2LINE
 
-  make -C bsnes -p \
+  make -C "${_pkgname}/bsnes" -p \
     compiler="${CXX}" \
     local=false \
     lto=true \

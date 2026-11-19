@@ -7,7 +7,7 @@
 
 _pkgname=retroarch
 pkgname=${_pkgname}-git
-pkgver=1.22.2.r10995.gbfb8c15
+pkgver=1.22.2.r11369.g4c794f9
 pkgrel=1
 pkgdesc='Cross-platform, sophisticated frontend for the libretro API'
 groups=(libretro-git)

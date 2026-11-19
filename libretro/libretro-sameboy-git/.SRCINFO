@@ -1,0 +1,23 @@
+pkgbase = libretro-sameboy-git
+	pkgdesc = Gameboy and Gameboy Color emulator written in C (libretro-core)
+	pkgver = 0.4.0.r207.g9e4fdeb
+	pkgrel = 1
+	url = https://github.com/libretro/SameBoy
+	arch = x86_64
+	groups = libretro-git
+	groups = libretro-cores-git
+	license = GPL-3.0-or-later
+	makedepends = clang
+	makedepends = git
+	makedepends = lld
+	makedepends = llvm
+	makedepends = make
+	makedepends = pkgconf
+	provides = libretro-sameboy
+	provides = libretro-core
+	conflicts = libretro-sameboy
+	options = lto
+	source = libretro-sameboy::git+https://github.com/libretro/SameBoy.git
+	sha256sums = SKIP
+
+pkgname = libretro-sameboy-git

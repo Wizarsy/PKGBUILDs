@@ -7,13 +7,13 @@
 
 _pkgname=azahar
 pkgname=${_pkgname}-git
-pkgver=2127.0.rc2.r0.g6b4e7f2
+pkgver=2127.0.rc3.r0.g11eceda
 pkgrel=1
 pkgdesc='An open-source 3DS emulator project based on Citra'
 groups=(libretro-cores-git)
 arch=(x86_64)
 url=https://github.com/azahar-emu/azahar
-license=(GPL-2.0-or-later)
+license=(GPL-3.0-or-later)
 depends=(
   alsa-lib
   boost-libs

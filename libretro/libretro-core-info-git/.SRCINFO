@@ -1,13 +1,13 @@
 pkgbase = libretro-core-info-git
 	pkgdesc = Retroarch core info files
-	pkgver = 1.22.2.r33.ge086617
+	pkgver = 1.22.2.r35.geac3a27
 	pkgrel = 1
 	url = https://github.com/libretro/libretro-core-info
 	arch = any
+	groups = libretro-git
 	license = MIT
 	makedepends = git
 	makedepends = make
-	depends = retroarch-git
 	provides = libretro-core-info
 	conflicts = libretro-core-info
 	source = git+https://github.com/libretro/libretro-core-info.git

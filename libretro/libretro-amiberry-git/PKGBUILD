@@ -61,8 +61,6 @@ prepare() {
 }
 
 build() {
-  cd "$_pkgname"
-
   CC=clang
   CXX=clang++
   CFLAGS="${CFLAGS} -DNDEBUG"
@@ -80,7 +78,7 @@ build() {
   
   export CC CXX CFLAGS CXX FLAGSLDFLAGS AR NM STRIP RANLIB OBJCOPY OBJDUMP DLLTOOL READELF ADDR2LINE
 
-  make -C libretro
+    make -C "${_pkgname}/libretro"
 }
 
 package() {

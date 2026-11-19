@@ -1,0 +1,68 @@
+# Maintainer: Filipe B. Madruga <filipemadruga@outlook.com>
+
+# shellcheck shell=bash
+# shellcheck disable=SC2164
+# shellcheck disable=SC2154
+# shellcheck disable=SC2034
+
+_pkgname=libretro-sameboy
+pkgname=${_pkgname}-git
+pkgver=0.9.r1774.gaa158a8
+pkgrel=1
+pkgdesc='Gameboy and Gameboy Color emulator written in C (libretro-core)'
+groups=(
+  libretro-git
+  libretro-cores-git
+)
+arch=(x86_64)
+url=https://github.com/libretro/SameBoy
+license=(MIT)
+# depends=(retroarch-git)
+makedepends=(
+  clang
+  git
+  lld
+  llvm
+  make
+)
+provides=(
+  "$_pkgname"
+  libretro-core
+)
+conflicts=("$_pkgname")
+options=(lto)
+source=("${_pkgname}::git+${url}.git")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd "$_pkgname"
+
+  git describe --long --tags --abbrev=7 | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g'
+}
+
+build() {
+  CC=clang
+  CXX=clang++
+  LD="lld"
+  CFLAGS="${CFLAGS} -DNDEBUG"
+  CXXFLAGS="${CXXFLAGS} -DNDEBUG"
+  LDFLAGS="${LDFLAGS} -fuse-ld=lld"
+  AR="llvm-ar"
+  NM="llvm-nm"
+  STRIP="llvm-strip"
+  OBJCOPY="llvm-objcopy"
+  OBJDUMP="llvm-objdump"
+  RANLIB="llvm-ranlib"
+  DLLTOOL="llvm-dlltool"
+  READELF="llvm-readelf"
+  ADDR2LINE="llvm-addr2line"
+
+  export CC CXX LD CFLAGS CXX FLAGSLDFLAGS AR NM STRIP RANLIB OBJCOPY OBJDUMP DLLTOOL READELF ADDR2LINE
+
+  make -C "${_pkgname}/libretro"
+}
+
+package() {
+  install -v -Dm644 -t "${pkgdir}/usr/lib/libretro/" \
+    "${srcdir}/${_pkgname}/libretro/sameboy_libretro.so"
+}

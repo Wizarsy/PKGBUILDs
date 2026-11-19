@@ -16,7 +16,7 @@ groups=(
 )
 arch=(x86_64)
 url=https://github.com/libretro/Mesen-S
-license=(GPL-3.0-or-later)
+license=(GPL-3.0-only)
 # depends=(retroarch-git)
 makedepends=(
   clang
@@ -42,8 +42,6 @@ pkgver() {
 }
 
 build() {
-  cd "$_pkgname"
-
   CC=clang
   CXX=clang++
   LD="lld"
@@ -62,7 +60,7 @@ build() {
 
   export CC CXX LD CFLAGS CXX FLAGSLDFLAGS AR NM STRIP RANLIB OBJCOPY OBJDUMP DLLTOOL READELF ADDR2LINE
 
-  make -C Libretro \
+  make -C "${_pkgname}/Libretro" \
     LTO=""
 }
 

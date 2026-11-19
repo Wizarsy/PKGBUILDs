@@ -1,0 +1,80 @@
+# Maintainer: Filipe B. Madruga <filipemadruga@outlook.com>
+
+# shellcheck shell=bash
+# shellcheck disable=SC2164
+# shellcheck disable=SC2154
+# shellcheck disable=SC2034
+
+_pkgname=libretro-melondsds
+pkgname=${_pkgname}-git
+pkgver=1.4.0.r0.gf394adb
+pkgrel=1
+pkgdesc='A remake of the libretro melonDS core that prioritizes standalone parity, reliability, and usability (libretro-core)'
+groups=(libretro-cores-git)
+arch=(x86_64)
+url=https://github.com/JesseTG/melonds-ds
+license=(GPL-3.0-or-later)
+depends=(
+  libglvnd
+  # retroarch-git
+)
+makedepends=(
+  clang
+  cmake
+  git
+  extra-cmake-modules
+  linux-headers
+  lld
+  llvm
+  ninja
+  pkgconf
+  python
+)
+provides=(
+  "$_pkgname"
+  libretro-core
+)
+conflicts=("$_pkgname")
+options=(!lto)
+source=("${_pkgname}::git+${url}.git")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd "$_pkgname"
+
+  git describe --long --tags --abbrev=7 | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g'
+}
+
+build() {
+  CC=clang
+  CXX=clang++
+  LDFLAGS="${LDFLAGS} -fuse-ld=lld"
+
+  export CC CXX LDFLAGS
+
+  _cmake_default=(
+    -Wno-author
+    -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON
+    -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON
+    -DCMAKE_SKIP_RPATH=ON
+    -DCMAKE_BUILD_TYPE=Release
+    -DCMAKE_C_COMPILER="${CC}"
+    -DCMAKE_CXX_COMPILER="${CXX}"
+    -DCMAKE_C_FLAGS="${CFLAGS} -DNDEBUG"
+    -DCMAKE_CXX_FLAGS="${CXXFLAGS} -DNDEBUG"
+    -DCMAKE_EXE_LINKER_FLAGS="${LDFLAGS}"
+    -DCMAKE_MODULE_LINKER_FLAGS="${LDFLAGS}"
+    -DCMAKE_SHARED_LINKER_FLAGS="${LDFLAGS}"
+  )
+
+  cmake -S "$_pkgname" -B build -G Ninja \
+    "${_cmake_default[@]}" \
+    -DOpenGL_GL_PREFERENCE=GLVND
+  
+  cmake --build build
+}
+
+package() {
+  install -v -Dm644 -t "${pkgdir}/usr/lib/libretro/" \
+    "${srcdir}/build/src/libretro/melondsds_libretro.so"
+}

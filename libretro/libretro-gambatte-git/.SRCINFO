@@ -1,0 +1,22 @@
+pkgbase = libretro-gambatte-git
+	pkgdesc = Hard fork of Gambatte to the libretro API (libretro-core)
+	pkgver = r1114.77f2567
+	pkgrel = 1
+	url = https://github.com/libretro/gambatte-libretro
+	arch = x86_64
+	groups = libretro-git
+	groups = libretro-cores-git
+	license = GPL-2.0-only
+	makedepends = clang
+	makedepends = git
+	makedepends = lld
+	makedepends = llvm
+	makedepends = make
+	provides = libretro-gambatte
+	provides = libretro-core
+	conflicts = libretro-gambatte
+	options = lto
+	source = libretro-gambatte::git+https://github.com/libretro/gambatte-libretro.git
+	sha256sums = SKIP
+
+pkgname = libretro-gambatte-git

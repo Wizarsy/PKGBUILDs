@@ -7,7 +7,7 @@
 
 _pkgname=rpcs3
 pkgname=${_pkgname}-git
-pkgver=0.0.43.r20572.e61d5eaf
+pkgver=0.0.43.r20607.fb6737b1
 pkgrel=1
 pkgdesc='A Sony PlayStation 3 emulator'
 arch=(x86_64)
@@ -45,6 +45,7 @@ depends=(
   qt6-svg
   rtmidi
   sdl3
+  sndio
   vulkan-icd-loader
   wayland
   zlib
@@ -75,6 +76,8 @@ options=(
 source=(
   "git+${url}.git"
   remove-autoupdate.patch
+  translations-path.patch
+  git+https://github.com/RPCS3/rpcs3_translations.git
   git+https://github.com/RPCS3/soundtouch.git
   git+https://github.com/RPCS3/yaml-cpp.git
   git+https://github.com/ip7z/7zip.git
@@ -92,6 +95,8 @@ source=(
 )
 sha256sums=('SKIP'
             'c06392737f4329b6dab7ab4092cdfe3a73b89e70a1b4336301747464087c29fa'
+            'e8f43e64757b40508ccb1d312a62f8dec9e6bcb122710106ce1c7180a2852de1'
+            'SKIP'
             'SKIP'
             'SKIP'
             'SKIP'
@@ -117,6 +122,7 @@ prepare() {
   cd "$_pkgname"
 
   patch -p1 < ../remove-autoupdate.patch
+  patch -p1 < ../translations-path.patch
 
   _submodules=(3rdparty/{cubeb/cubeb,yaml-cpp/yaml-cpp,FAudio,wolfssl/wolfssl,SoundTouch/soundtouch,7zip/7zip,stblib/stb,discord-rpc/discord-rpc,GPUOpen/VulkanMemoryAllocator,fusion/fusion,feralinteractive/feralinteractive,asmjit/asmjit,protobuf/protobuf})
   for _submodule in "${_submodules[@]}"; do
@@ -174,6 +180,9 @@ build() {
 package() {
   DESTDIR="$pkgdir" cmake --install build
   
+  install -Dm644 -t "${pkgdir}/usr/share/${_pkgname}/translations/" \
+    "${srcdir}/rpcs3_translations/qm"/*
+
   install -Dm644 -t "${pkgdir}/usr/share/licenses/${pkgname}/" \
     "${srcdir}/${_pkgname}/LICENSE"
 }
