@@ -21,8 +21,12 @@ makedepends=(
 )
 provides=("$_pkgname")
 conflicts=("$_pkgname")
-source=("git+${url}.git")
-sha256sums=('SKIP')
+source=(
+  "git+${url}.git"
+  https://raw.githubusercontent.com/mlcodewerks/n64emu/refs/heads/main/n64emu_libretro.info
+)
+sha256sums=('SKIP'
+            'c2696ffe59f2778172601c573f8a252311023350375d1ca849698c8f5f54874a')
 
 pkgver() {
   cd "$_pkgname"
@@ -33,4 +37,6 @@ pkgver() {
 package() {
   make -C "$_pkgname" install \
     DESTDIR="$pkgdir"
+  install -v -Dm644 -t "${pkgdir}/usr/share/libretro/info" \
+    "${srcdir}/n64emu_libretro.info"
 }

@@ -1,0 +1,25 @@
+diff --color -uraw a/rpcs3/Emu/RSX/Overlays/overlay_controls.cpp d/rpcs3/Emu/RSX/Overlays/overlay_controls.cpp
+--- a/rpcs3/Emu/RSX/Overlays/overlay_controls.cpp	2026-10-22 07:20:04.094335167 -0300
++++ d/rpcs3/Emu/RSX/Overlays/overlay_controls.cpp	2026-12-01 01:59:21.664703035 -0300
+@@ -173,19 +173,9 @@
+ 		{
+ 			const std::string res = relative_path.data();
+ 
+-			// First check the global config dir
+-			const std::string image_path = fs::get_config_dir() + "Icons/ui/" + res;
+-			auto info = std::make_unique<image_info>(image_path);
+-
+-#if !defined(_WIN32) && !defined(__APPLE__) && defined(DATADIR)
+-			// Check the DATADIR if defined
+-			if (info->get_data() == nullptr)
+-			{
+ 				const std::string data_dir (DATADIR);
+-				const std::string image_data = data_dir + "/Icons/ui/" + res;
+-				info = std::make_unique<image_info>(image_data);
+-			}
+-#endif
++      const std::string image_path = data_dir + "/Icons/ui/" + res;
++      auto info = std::make_unique<image_info>(image_path);
+ 
+ 			if (info->get_data() == nullptr)
+ 			{

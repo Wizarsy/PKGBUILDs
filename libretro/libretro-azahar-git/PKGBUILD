@@ -7,7 +7,7 @@
 
 _pkgname=libretro-azahar
 pkgname=${_pkgname}-git
-pkgver=2127.0.rc4.r0.g396b4c3
+pkgver=2127.0.1.r21.g2a5cdd1
 pkgrel=1
 pkgdesc='An open-source 3DS emulator project based on Citra (libretro-core)'
 groups=(
@@ -55,10 +55,11 @@ provides=(
 conflicts=("$_pkgname")
 options=(!lto)
 source=(
-  "${_pkgname}::git+${url}.git"
+  "${_pkgname}::git+${url}.git#commit=2a5cdd1fb58637f8a492470537afc925e65b2660"
   vma::git+https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator.git
   git+https://github.com/azahar-emu/compatibility-list.git
-  git+https://github.com/wwylele/teakra.git
+  # git+https://github.com/wwylele/teakra.git
+  git+https://github.com/azahar-emu/teakra.git
   git+https://github.com/herumi/xbyak.git
   git+https://github.com/libretro/libretro-common.git
   git+https://github.com/lvandeve/lodepng.git
@@ -74,7 +75,7 @@ source=(
   zycore::git+https://github.com/zyantific/zycore-c.git
   build-tweaks.patch
 )
-sha256sums=('SKIP'
+sha256sums=('892d76f639f60b4a7a8969fe6c3f129c61a728d32e4b2c5ca025b22753f78638'
             'SKIP'
             'SKIP'
             'SKIP'
@@ -113,6 +114,8 @@ prepare() {
   git submodule set-url dist/compatibility_list "${srcdir}/compatibility-list"
   git -c protocol.file.allow=always submodule update --init dist/compatibility_list
 
+  sed -i "/^#include <limits>/s/limits/climits/" externals/teakra/src/jit_x64.h
+
   cd externals/dynarmic
 
   for _submodule in externals/{mcl,robin-map,zydis,zycore}; do
@@ -124,9 +127,9 @@ prepare() {
 build() {
   CC=clang
   CXX=clang++
-  LDFLAGS="${LDFLAGS} -fuse-ld=lld"
+  LD=lld
 
-  export CC CXX LDFLAGS
+  export CC CXX LD
 
   _cmake_default=(
     -Wno-author
@@ -138,6 +141,7 @@ build() {
     -DCMAKE_CXX_COMPILER="${CXX}"
     -DCMAKE_C_FLAGS="${CFLAGS} -DNDEBUG"
     -DCMAKE_CXX_FLAGS="${CXXFLAGS} -DNDEBUG"
+    -DCMAKE_LINKER_TYPE="${LD^^}"
     -DCMAKE_EXE_LINKER_FLAGS="${LDFLAGS}"
     -DCMAKE_MODULE_LINKER_FLAGS="${LDFLAGS}"
     -DCMAKE_SHARED_LINKER_FLAGS="${LDFLAGS}"
@@ -145,7 +149,7 @@ build() {
 
   _sse42=ON
 
-  if [ -z "$PACKAGECARCH" ] || ! [[ "$PACKAGECARCH" =~ x86_64_v[2-4] ]]; then
+  if [[ -z "$PACKAGECARCH" || ! "$PACKAGECARCH" =~ x86_64_v[2-4] ]]; then
     _sse42=OFF
   fi
 

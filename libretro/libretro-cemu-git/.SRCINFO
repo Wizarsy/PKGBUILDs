@@ -1,9 +1,10 @@
 pkgbase = libretro-cemu-git
 	pkgdesc = Cemu - Wii U emulator (libretro-core)
-	pkgver = r1523.91fb753a
+	pkgver = r1590.a6bcbe6b
 	pkgrel = 1
 	url = https://github.com/WizzardSK/cemu-libretro
 	arch = x86_64
+	groups = libretro-git
 	groups = libretro-cores-git
 	license = MPL-2.0
 	makedepends = boost

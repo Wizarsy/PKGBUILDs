@@ -1,0 +1,23 @@
+pkgbase = libretro-mednafen-saturn-git
+	pkgdesc = Standalone hard fork of Mednafen Saturn to the libretro API (libretro-core)
+	pkgver = r1140.7126d65
+	pkgrel = 1
+	url = https://github.com/libretro/beetle-saturn-libretro
+	arch = x86_64
+	groups = libretro-git
+	groups = libretro-cores-git
+	license = GPL-2.0-only
+	makedepends = clang
+	makedepends = git
+	makedepends = lld
+	makedepends = libglvnd
+	makedepends = llvm
+	makedepends = make
+	provides = libretro-mednafen-saturn
+	provides = libretro-core
+	conflicts = libretro-mednafen-saturn
+	options = lto
+	source = libretro-mednafen-saturn::git+https://github.com/libretro/beetle-saturn-libretro.git
+	sha256sums = SKIP
+
+pkgname = libretro-mednafen-saturn-git

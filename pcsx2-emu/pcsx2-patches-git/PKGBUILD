@@ -7,12 +7,12 @@
 
 _pkgname=pcsx2-patches
 pkgname=${_pkgname}-git
-pkgver=r675.b919d7f
+pkgver=r677.835dc05
 pkgrel=1
 pkgdesc='A Sony PlayStation 2 emulator (patches)'
 arch=(any)
 url=https://github.com/PCSX2/pcsx2_patches
-depends=(pcsx2-git)
+# depends=(pcsx2-git)
 makedepends=(
   7zip
   git

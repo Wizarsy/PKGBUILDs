@@ -7,7 +7,7 @@
 
 _pkgname=cemu
 pkgname=${_pkgname}-git
-pkgver=2.6.r411.gb487cb7
+pkgver=2.6.r434.g097020d
 pkgrel=1
 pkgdesc='Cemu - Wii U emulator'
 groups=(libretro-cores-git)
@@ -20,6 +20,7 @@ depends=(
   boost-libs
   curl
   fmt
+  hicolor-icon-theme
   glslang
   hidapi
   libusb

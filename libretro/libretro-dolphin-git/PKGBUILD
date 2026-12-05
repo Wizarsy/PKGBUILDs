@@ -7,7 +7,7 @@
 
 _pkgname=libretro-dolphin
 pkgname=${_pkgname}-git
-pkgver=2609.r462.g0863ee3
+pkgver=2609.r500.g09b3ef0
 pkgrel=1
 pkgdesc='A Nintendo Wii and GameCube emulator (libretro-core)'
 groups=(
@@ -98,9 +98,9 @@ prepare() {
 build() {
   CC=clang
   CXX=clang++
-  LDFLAGS="${LDFLAGS} -fuse-ld=lld"
+  LD=lld
 
-  export CC CXX LDFLAGS
+  export CC CXX LD
 
   _cmake_default=(
     -Wno-author
@@ -112,6 +112,7 @@ build() {
     -DCMAKE_CXX_COMPILER="${CXX}"
     -DCMAKE_C_FLAGS="${CFLAGS} -DNDEBUG"
     -DCMAKE_CXX_FLAGS="${CXXFLAGS} -DNDEBUG"
+    -DCMAKE_LINKER_TYPE="${LD^^}"
     -DCMAKE_EXE_LINKER_FLAGS="${LDFLAGS}"
     -DCMAKE_MODULE_LINKER_FLAGS="${LDFLAGS}"
     -DCMAKE_SHARED_LINKER_FLAGS="${LDFLAGS}"

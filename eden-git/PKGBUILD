@@ -1,0 +1,132 @@
+# Maintainer: Filipe B. Madruga <filipemadruga@outlook.com>
+
+# shellcheck shell=bash
+# shellcheck disable=SC2164
+# shellcheck disable=SC2154
+# shellcheck disable=SC2034
+
+_pkgname=eden
+pkgname=${_pkgname}-git
+pkgver=0.2.0.r506.g967ff7d
+pkgrel=1
+pkgdesc='The Eden Nintendo Switch Emulator'
+arch=(x86_64)
+url=https://git.eden-emu.dev/eden-emu/eden
+license=(GPL-3.0-or-later)
+depends=(
+  alsa-lib
+  boost-libs
+  curl
+  enet
+  ffmpeg
+  glslang
+  hicolor-icon-theme
+  hidapi
+  libglvnd
+  libudev.so
+  libpulse
+  libusb
+  llvm
+  libx11
+  libxext
+  libxkbcommon
+  lz4
+  jack
+  openssl
+  opus
+  qt6-base
+  qt6-charts
+  qt6-multimedia
+  qt6-webengine
+  qt6-wayland
+  quazip-qt6
+  sdl3
+  sndio
+  zlib
+  zstd
+)
+optdepends=(
+  steam-devices
+  gamemode
+)
+makedepends=(
+  boost
+  clang
+  cmake
+  doxygen
+  gamemode
+  git
+  graphviz
+  lld
+  ninja
+  pkgconf
+  python
+  qt6-tools
+  renderdoc
+  spirv-headers
+  stb
+  vulkan-headers
+  vulkan-utility-libraries
+  vulkan-validation-layers
+)
+provides=("$_pkgname")
+conflicts=("$_pkgname")
+options=(
+  !emptydirs
+  !lto
+)
+source=(
+  "git+${url}.git"
+
+)
+sha256sums=('SKIP')
+
+pkgver() {
+  cd "$_pkgname"
+
+  git describe --long --tags --abbrev=7 | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g'
+}
+
+build() {
+  CC=clang
+  CXX=clang++
+  LD=lld
+
+  export CC CXX LD
+
+  _cmake_default=(
+    -Wno-author
+    -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON
+    -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON
+    -DCMAKE_SKIP_RPATH=ON
+    -DCMAKE_BUILD_TYPE=Release
+    -DCMAKE_INSTALL_PREFIX=/usr
+    -DCMAKE_C_COMPILER="${CC}"
+    -DCMAKE_CXX_COMPILER="${CXX}"
+    -DCMAKE_C_FLAGS="${CFLAGS} -DNDEBUG"
+    -DCMAKE_CXX_FLAGS="${CXXFLAGS} -DNDEBUG"
+    -DCMAKE_LINKER_TYPE="${LD^^}"
+    -DCMAKE_EXE_LINKER_FLAGS="${LDFLAGS}"
+    -DCMAKE_MODULE_LINKER_FLAGS="${LDFLAGS}"
+    -DCMAKE_SHARED_LINKER_FLAGS="${LDFLAGS}"
+  )
+
+  cmake -S "$_pkgname" -B build -G Ninja \
+    "${_cmake_default[@]}" \
+    -DOpenGL_GL_PREFERENCE=GLVND \
+    -DENABLE_QT_TRANSLATION=ON \
+    -DYUZU_USE_QT_MULTIMEDIA=ON \
+    -DYUZU_USE_QT_WEB_ENGINE=ON \
+    -DYUZU_TESTS=OFF \
+    -DYUZU_CMD=OFF \
+    -DYUZU_ROOM_STANDALONE=OFF
+  
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+
+  install -Dm644 -t "${pkgdir}/usr/share/licenses/${pkgname}/" \
+    "${srcdir}/${_pkgname}/LICENSE.txt"
+}

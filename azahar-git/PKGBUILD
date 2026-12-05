@@ -7,7 +7,7 @@
 
 _pkgname=azahar
 pkgname=${_pkgname}-git
-pkgver=2127.0.rc3.r0.g11eceda
+pkgver=2127.0.1.r27.ga77d5f5
 pkgrel=1
 pkgdesc='An open-source 3DS emulator project based on Citra'
 groups=(libretro-cores-git)
@@ -91,7 +91,8 @@ source=(
   git+https://github.com/mozilla/cubeb.git
   git+https://github.com/arsenm/sanitizers-cmake.git
   git+https://github.com/azahar-emu/discord-rpc.git
-  git+https://github.com/wwylele/teakra.git
+  # git+https://github.com/wwylele/teakra.git
+  git+https://github.com/azahar-emu/teakra.git
   git+https://github.com/herumi/xbyak.git
   git+https://github.com/lvandeve/lodepng.git
   git+https://github.com/azahar-emu/sirit.git
@@ -151,6 +152,8 @@ prepare() {
   git submodule set-url dist/compatibility_list "${srcdir}/compatibility-list"
   git -c protocol.file.allow=always submodule update --init dist/compatibility_list
 
+  sed -i "/^#include <limits>/s/limits/climits/" externals/teakra/src/jit_x64.h
+
   cd "${srcdir}/${_pkgname}/externals/dynarmic"
 
   for _submodule in externals/{mcl,robin-map,zydis,zycore}; do
@@ -166,9 +169,22 @@ prepare() {
 build() {
   CC=clang
   CXX=clang++
-  LDFLAGS="${LDFLAGS} -lsnappy -laom -ldav1d -lmp3lame -lopus -lx264 -lx265 -lvpx -lsoxr -lvorbis -lvorbisenc -ltheora -ltheoraenc -ltheoradec -fuse-ld=lld"
+  LD=lld
+  CFLAGS="${CFLAGS} -DNDEBUG"
+  CXXFLAGS="${CXXFLAGS} -DNDEBUG"
+  LDFLAGS="${LDFLAGS} -lsnappy -laom -ldav1d -lmp3lame -lopus -lx264 -lx265 -lvpx -lsoxr -lvorbis -lvorbisenc -ltheora -ltheoraenc -ltheoradec -fuse-ld=${LD}"
+  AR=llvm-ar
+  AS=llvm-as
+  NM=llvm-nm
+  STRIP=llvm-strip
+  OBJCOPY=llvm-objcopy
+  OBJDUMP=llvm-objdump
+  RANLIB=llvm-ranlib
+  DLLTOOL=llvm-dlltool
+  READELF=llvm-readelf
+  ADDR2LINE=llvm-addr2line
 
-  export CC CXX LDFLAGS
+  export CC CXX LD CFLAGS CXX FLAGSLDFLAGS AR AS NM STRIP RANLIB OBJCOPY OBJDUMP DLLTOOL READELF ADDR2LINE
 
   mkdir -p "${srcdir}/ffmpeg7.1.5"
 
@@ -234,8 +250,9 @@ build() {
     -DCMAKE_PREFIX_PATH="${srcdir}/ffmpeg7.1.5"
     -DCMAKE_C_COMPILER="${CC}"
     -DCMAKE_CXX_COMPILER="${CXX}"
-    -DCMAKE_C_FLAGS="${CFLAGS} -DNDEBUG"
-    -DCMAKE_CXX_FLAGS="${CXXFLAGS} -DNDEBUG"
+    -DCMAKE_C_FLAGS="${CFLAGS}"
+    -DCMAKE_CXX_FLAGS="${CXXFLAGS}"
+    -DCMAKE_LINKER_TYPE="${LD^^}"
     -DCMAKE_EXE_LINKER_FLAGS="${LDFLAGS}"
     -DCMAKE_MODULE_LINKER_FLAGS="${LDFLAGS}"
     -DCMAKE_SHARED_LINKER_FLAGS="${LDFLAGS}"
@@ -243,7 +260,7 @@ build() {
 
   _sse42=ON
 
-  if [ -z "$PACKAGECARCH" ] || ! [[ "$PACKAGECARCH" =~ x86_64_v[2-4] ]]; then
+  if [[ -z "$PACKAGECARCH" || ! "$PACKAGECARCH" =~ x86_64_v[2-4] ]]; then
     _sse42=OFF
   fi
 

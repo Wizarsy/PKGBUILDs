@@ -1,0 +1,12 @@
+diff --color -ura a/rpcs3/rpcs3.cpp e/rpcs3/rpcs3.cpp
+--- a/rpcs3/rpcs3.cpp	2026-10-22 07:20:04.391649621 -0300
++++ e/rpcs3/rpcs3.cpp	2026-12-04 11:43:29.122569555 -0300
+@@ -803,7 +803,7 @@
+ 	QScopedPointer<QCoreApplication> app(create_application(qt_argv));
+ 	app->setApplicationVersion(QString::fromStdString(rpcs3::get_version().to_string()));
+ 	app->setApplicationName("RPCS3");
+-	app->setOrganizationName("RPCS3");
++	app->setOrganizationName("rpcs3");
+ 
+ 	// Command line args
+ 	static QCommandLineParser parser;

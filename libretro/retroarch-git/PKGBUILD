@@ -7,7 +7,7 @@
 
 _pkgname=retroarch
 pkgname=${_pkgname}-git
-pkgver=1.22.2.r11369.g4c794f9
+pkgver=1.22.2.r11978.gdfee67a
 pkgrel=1
 pkgdesc='Cross-platform, sophisticated frontend for the libretro API'
 groups=(libretro-git)
@@ -139,6 +139,7 @@ build() {
     --disable-update_cores \
     --disable-update_core_info \
     --disable-core_info_cache \
+    --disable-system_ca \
     --disable-oss \
     --disable-audioio \
     --disable-dsound \

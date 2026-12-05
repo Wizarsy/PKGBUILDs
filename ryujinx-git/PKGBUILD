@@ -1,0 +1,121 @@
+# Maintainer: Filipe B. Madruga <filipemadruga@outlook.com>
+
+# shellcheck shell=bash
+# shellcheck disable=SC2164
+# shellcheck disable=SC2154
+# shellcheck disable=SC2034
+
+_pkgname=ryujinx
+_commit=dc06d0ded61f65256f06f08f39df2e9f089c8b2f
+_version=
+_git_hash=
+pkgname=${_pkgname}-git
+pkgver=1.3.335.r0.gdc06d0d
+pkgrel=1
+pkgdesc='Nintendo Switch 1 emulator written in C#'
+arch=(x86_64)
+url=https://git.ryujinx.app/projects/Ryubing
+license=(MIT)
+depends=(
+  alsa-lib
+  dotnet-runtime
+  fontconfig
+  hicolor-icon-theme
+  jack
+  libpipewire
+  libpulse
+  libx11
+)
+makedepends=(
+  dotnet-sdk
+  git
+)
+provides=("$_pkgname")
+conflicts=("$_pkgname")
+options=(
+  !lto 
+  !strip
+  !debug
+)
+source=(
+  "${_pkgname}::git+${url}.git#commit=${_commit}"
+  https://git.ryujinx.app/projects/Ryubing/raw/commit/279c4cf3b49f6d03474859610fa82b17a179838e/distribution/misc/Logo.svg
+)
+sha256sums=('efa55eaa97ccbbd5ed6235ce1c223ad3d4c59968c83f869d9c8114d03e90a160'
+            '6d8329413c64e2eb8a1706d2cf97e89fc5083b0654468bd6feefe47e61faaad2')
+
+pkgver() {
+  cd "$_pkgname"
+
+  git describe --long --tags --abbrev=7 | sed 's/^Canary.//;s/\([^-]*-g\)/r\1/;s/-/./g'
+}
+
+prepare() {
+  cd "$_pkgname"
+
+  _version="${pkgver%%.r*}"
+  _git_hash="$(git rev-parse --short "$_commit")"
+  # sed -i '/"version":/s/301/100/' global.json
+  sed -i "s|SCRIPT_DIR=.*|SCRIPT_DIR=/usr/lib/${_pkgname}|" distribution/linux/Ryujinx.sh
+  sed -i "/Exec=/s/Ryujinx.sh/ryujinx/" distribution/linux/app.ryujinx.Ryujinx.desktop
+
+  sed -i "s|\%\%RYUJINX_BUILD_VERSION\%\%|${_version}|
+    s|\%\%RYUJINX_BUILD_GIT_HASH\%\%|${_git_hash}|
+    s|\%\%RYUJINX_TARGET_RELEASE_CHANNEL_NAME\%\%|git|
+    s|\%\%RYUJINX_CONFIG_FILE_NAME\%\%|Config\.json|" src/Ryujinx.Common/ReleaseInformation.cs
+}
+
+build() {
+  cd "$_pkgname"
+
+  DOTNET_NOLOGO=1
+  DOTNET_CLI_TELEMETRY_OPTOUT=1
+  DOTNET_SKIP_WORKLOAD_INTEGRITY_CHECK=1
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+
+  export DOTNET_NOLOGO DOTNET_CLI_TELEMETRY_OPTOUT DOTNET_SKIP_WORKLOAD_INTEGRITY_CHECK DOTNET_SKIP_FIRST_TIME_EXPERIENCE
+
+  _runtime=linux-x64
+
+  dotnet publish src/Ryujinx -c Release -r "$_runtime" -o publish \
+    --no-self-contained \
+    --disable-build-servers \
+    -p:ExtraDefineConstants=DISABLE_UPDATER \
+    -p:Version="${_version}" \
+    -p:SourceRevisionId="${_git_hash}" \
+    -p:PublishSingleFile=false \
+    -p:PublishTrimmed=false \
+    -p:DebugSymbols=false \
+    -p:DebugType=none
+}
+
+package() {
+  install -v -Dm644 -t "${pkgdir}/usr/lib/${_pkgname}/" \
+    "${srcdir}/${_pkgname}/publish"/{*.dll,*.so,*.so.*,*.json,*.dylib}
+
+  for _dir in af ar az bg bn ca cs da de el es fa 'fi' fil fr he hr hu hy id is it ja ko ku lb lt lv ms mt nb nl pl pt pt-BR ro ru sk sl sr sr-Latn sv th tr uk uz-Cyrl-UZ uz-Latn-UZ vi zh-CN zh-Hans zh-Hant; do
+    install -v -Dm644 -t "${pkgdir}/usr/lib/${_pkgname}/${_dir}/" \
+      "${srcdir}/${_pkgname}/publish/${_dir}"/*
+  done
+
+  install -v -Dm755 -t "${pkgdir}/usr/lib/${_pkgname}/" \
+    "${srcdir}/${_pkgname}/publish/Ryujinx"
+  
+  install -v -Dm755 "${srcdir}/${_pkgname}/distribution/linux/Ryujinx.sh" \
+    "${pkgdir}/usr/bin/${_pkgname}"
+
+  install -v -Dm644 "${srcdir}/Logo.svg" \
+    "${pkgdir}/usr/share/icons/hicolor/scalable/apps/app.ryujinx.Ryujinx.svg"
+
+  install -v -Dm644 "${srcdir}/${_pkgname}/distribution/linux/mime/Ryujinx.xml" \
+    "${pkgdir}/usr/share/mime/packages/app.ryujinx.Ryujinx.xml"
+
+  install -v -Dm644 -t "${pkgdir}/usr/share/appdata/" \
+    "${srcdir}/${_pkgname}/distribution/linux/appimage/app.ryujinx.Ryujinx.appdata.xml"
+  
+  install -v -Dm644 -t "${pkgdir}/usr/share/applications/" \
+    "${srcdir}/${_pkgname}/distribution/linux/app.ryujinx.Ryujinx.desktop"
+  
+  install -v -Dm644 -t "${pkgdir}/usr/share/licenses/${pkgname}/" \
+    "${srcdir}/${_pkgname}/publish"/{THIRDPARTY.md,LICENSE.txt}
+}

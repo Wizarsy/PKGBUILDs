@@ -7,7 +7,7 @@
 
 _pkgname=pcsx2
 pkgname=${_pkgname}-git
-pkgver=2.9.178.r0.gc83f7bd
+pkgver=2.9.206.r2.g3428caf
 pkgrel=1
 pkgdesc='A Sony PlayStation 2 emulator'
 arch=(x86_64)
@@ -125,9 +125,9 @@ prepare() {
 build() {
   CC=clang
   CXX=clang++
-  LDFLAGS="${LDFLAGS} -fuse-ld=lld"
+  LD=lld
 
-  export CC CXX LDFLAGS
+  export CC CXX LD
 
   _external_deps="${srcdir}/deps"
 
@@ -137,15 +137,23 @@ build() {
     -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON
     -DCMAKE_BUILD_TYPE=Release
     -DCMAKE_PREFIX_PATH="${_external_deps}"
+    -DCMAKE_LINKER_TYPE="${LD^^}"
     -DCMAKE_EXE_LINKER_FLAGS="${LDFLAGS}"
     -DCMAKE_MODULE_LINKER_FLAGS="${LDFLAGS}"
     -DCMAKE_SHARED_LINKER_FLAGS="${LDFLAGS}"
   )
+  _cmake_c=(
+    -DCMAKE_C_COMPILER="${CC}"
+    -DCMAKE_C_FLAGS="${CFLAGS} -DNDEBUG"
+  )
+  _cmake_cxx=(
+    -DCMAKE_CXX_COMPILER="${CXX}"
+    -DCMAKE_CXX_FLAGS="${CXXFLAGS} -DNDEBUG"
+  )
 
   cmake -S libpng -B build-libpng -G Ninja \
     "${_cmake_default[@]}" \
-    -DCMAKE_C_COMPILER="${CC}" \
-    -DCMAKE_C_FLAGS="${CFLAGS} -DNDEBUG" \
+    "${_cmake_c[@]}" \
     -DCMAKE_INSTALL_PREFIX="${_external_deps}" \
     -DBUILD_SHARED_LIBS=ON \
     -DPNG_SHARED=ON \
@@ -157,8 +165,7 @@ build() {
 
   cmake -S plutovg -B build-plutovg -G Ninja \
     "${_cmake_default[@]}" \
-    -DCMAKE_C_COMPILER="${CC}" \
-    -DCMAKE_C_FLAGS="${CFLAGS} -DNDEBUG" \
+    "${_cmake_c[@]}" \
     -DCMAKE_INSTALL_PREFIX="${_external_deps}" \
     -DBUILD_SHARED_LIBS=OFF \
     -DPLUTOVG_BUILD_EXAMPLES=OFF 
@@ -167,8 +174,7 @@ build() {
 
   cmake -S plutosvg -B build-plutosvg -G Ninja \
     "${_cmake_default[@]}" \
-    -DCMAKE_C_COMPILER="${CC}" \
-    -DCMAKE_C_FLAGS="${CFLAGS} -DNDEBUG" \
+    "${_cmake_c[@]}" \
     -DCMAKE_INSTALL_PREFIX="${_external_deps}" \
     -DBUILD_SHARED_LIBS=OFF \
     -DPLUTOSVG_ENABLE_FREETYPE=OFF \
@@ -178,8 +184,7 @@ build() {
 
   cmake -S rapidyaml -B build-rapidyaml -G Ninja \
     "${_cmake_default[@]}" \
-    -DCMAKE_CXX_COMPILER="${CXX}" \
-    -DCMAKE_CXX_FLAGS="${CXXFLAGS} -DNDEBUG" \
+    "${_cmake_cxx[@]}" \
     -DCMAKE_INSTALL_PREFIX="${_external_deps}" \
     -DBUILD_SHARED_LIBS=OFF
   cmake --build build-rapidyaml
@@ -187,19 +192,16 @@ build() {
 
   cmake -S QtApng -B build-QtApng -G Ninja \
     "${_cmake_default[@]}" \
-    -DCMAKE_INSTALL_RPATH="/usr/lib/PCSX2" \
-    -DCMAKE_CXX_COMPILER="${CXX}" \
-    -DCMAKE_CXX_FLAGS="${CXXFLAGS} -DNDEBUG" \
-    -DCMAKE_INSTALL_PREFIX="${_external_deps}"
+    "${_cmake_cxx[@]}" \
+    -DCMAKE_INSTALL_PREFIX="${_external_deps}" \
+    -DCMAKE_INSTALL_RPATH="/usr/lib/PCSX2"
   cmake --build build-QtApng
   cmake --install build-QtApng
 
   cmake -S "$_pkgname" -B build -G Ninja \
     "${_cmake_default[@]}" \
-    -DCMAKE_C_COMPILER="${CC}" \
-    -DCMAKE_CXX_COMPILER="${CXX}" \
-    -DCMAKE_C_FLAGS="${CFLAGS} -DNDEBUG" \
-    -DCMAKE_CXX_FLAGS="${CXXFLAGS} -DNDEBUG" \
+    "${_cmake_c[@]}" \
+    "${_cmake_cxx[@]}" \
     -DCMAKE_INSTALL_PREFIX=/usr \
     -DCMAKE_INSTALL_RPATH="/usr/lib/PCSX2" \
     -DOpenGL_GL_PREFERENCE=GLVND \

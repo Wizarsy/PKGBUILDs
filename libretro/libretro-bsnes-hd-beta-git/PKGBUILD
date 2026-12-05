@@ -55,20 +55,22 @@ prepare() {
 build() {
   CC=clang
   CXX=clang++
+  LD=lld
   CFLAGS="${CFLAGS} -DNDEBUG"
   CXXFLAGS="${CXXFLAGS} -DNDEBUG"
-  LDFLAGS="${LDFLAGS} -fuse-ld=lld"
-  AR="llvm-ar"
-  NM="llvm-nm"
-  STRIP="llvm-strip"
-  OBJCOPY="llvm-objcopy"
-  OBJDUMP="llvm-objdump"
-  RANLIB="llvm-ranlib"
-  DLLTOOL="llvm-dlltool"
-  READELF="llvm-readelf"
-  ADDR2LINE="llvm-addr2line"
+  LDFLAGS="${LDFLAGS} -fuse-ld=${LD}"
+  AR=llvm-ar
+  AS=llvm-as
+  NM=llvm-nm
+  STRIP=llvm-strip
+  OBJCOPY=llvm-objcopy
+  OBJDUMP=llvm-objdump
+  RANLIB=llvm-ranlib
+  DLLTOOL=llvm-dlltool
+  READELF=llvm-readelf
+  ADDR2LINE=llvm-addr2line
 
-  export CC CXX CFLAGS CXX FLAGSLDFLAGS AR NM STRIP RANLIB OBJCOPY OBJDUMP DLLTOOL READELF ADDR2LINE
+  export CC CXX LD CFLAGS CXX FLAGSLDFLAGS AR AS NM STRIP RANLIB OBJCOPY OBJDUMP DLLTOOL READELF ADDR2LINE
 
   make -C "${_pkgname}/bsnes" -p \
     compiler="${CXX}" \

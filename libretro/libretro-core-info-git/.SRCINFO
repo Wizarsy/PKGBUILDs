@@ -11,6 +11,8 @@ pkgbase = libretro-core-info-git
 	provides = libretro-core-info
 	conflicts = libretro-core-info
 	source = git+https://github.com/libretro/libretro-core-info.git
+	source = https://raw.githubusercontent.com/mlcodewerks/n64emu/refs/heads/main/n64emu_libretro.info
 	sha256sums = SKIP
+	sha256sums = c2696ffe59f2778172601c573f8a252311023350375d1ca849698c8f5f54874a
 
 pkgname = libretro-core-info-git

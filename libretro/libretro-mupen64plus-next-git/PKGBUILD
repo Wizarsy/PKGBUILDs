@@ -7,7 +7,7 @@
 
 _pkgname=libretro-mupen64plus-next
 pkgname=${_pkgname}-git
-pkgver=r551.15bada85
+pkgver=r552.8623e490
 pkgrel=1
 pkgdesc='Improved mupen64plus libretro core reimplementation (libretro-core)'
 groups=(
@@ -66,21 +66,22 @@ prepare() {
 build() {
   CC=clang
   CXX=clang++
-  LD="lld"
+  LD=lld
   CFLAGS="${CFLAGS} -DNDEBUG"
   CXXFLAGS="${CXXFLAGS} -DNDEBUG"
-  LDFLAGS="${LDFLAGS} -fuse-ld=lld"
-  AR="llvm-ar"
-  NM="llvm-nm"
-  STRIP="llvm-strip"
-  OBJCOPY="llvm-objcopy"
-  OBJDUMP="llvm-objdump"
-  RANLIB="llvm-ranlib"
-  DLLTOOL="llvm-dlltool"
-  READELF="llvm-readelf"
-  ADDR2LINE="llvm-addr2line"
+  LDFLAGS="${LDFLAGS} -fuse-ld=${LD}"
+  AR=llvm-ar
+  AS=llvm-as
+  NM=llvm-nm
+  STRIP=llvm-strip
+  OBJCOPY=llvm-objcopy
+  OBJDUMP=llvm-objdump
+  RANLIB=llvm-ranlib
+  DLLTOOL=llvm-dlltool
+  READELF=llvm-readelf
+  ADDR2LINE=llvm-addr2line
 
-  export CC CXX LD CFLAGS CXX FLAGSLDFLAGS AR NM STRIP RANLIB OBJCOPY OBJDUMP DLLTOOL READELF ADDR2LINE
+  export CC CXX LD CFLAGS CXX FLAGSLDFLAGS AR AS NM STRIP RANLIB OBJCOPY OBJDUMP DLLTOOL READELF ADDR2LINE
 
   make -C "$_pkgname" \
     SYSTEM_LIBPNG=1 \

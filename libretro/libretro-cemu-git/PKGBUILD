@@ -7,7 +7,7 @@
 
 _pkgname=libretro-cemu
 pkgname=${_pkgname}-git
-pkgver=r1587.444c5852
+pkgver=r1590.a6bcbe6b
 pkgrel=1
 pkgdesc='Cemu - Wii U emulator (libretro-core)'
 groups=(
@@ -87,9 +87,9 @@ prepare() {
 build() {
   CC=clang
   CXX=clang++
-  LDFLAGS="${LDFLAGS} -fuse-ld=lld"
+  LD=lld
 
-  export CC CXX LDFLAGS
+  export CC CXX LD
 
   _cmake_default=(
     -Wno-author
@@ -100,6 +100,7 @@ build() {
     -DCMAKE_CXX_COMPILER="${CXX}"
     -DCMAKE_C_FLAGS="${CFLAGS} -DNDEBUG"
     -DCMAKE_CXX_FLAGS="${CXXFLAGS} -DNDEBUG"
+    -DCMAKE_LINKER_TYPE="${LD^^}"
     -DCMAKE_EXE_LINKER_FLAGS="${LDFLAGS}"
     -DCMAKE_MODULE_LINKER_FLAGS="${LDFLAGS}"
     -DCMAKE_SHARED_LINKER_FLAGS="${LDFLAGS}"

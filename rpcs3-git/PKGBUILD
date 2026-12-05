@@ -7,7 +7,7 @@
 
 _pkgname=rpcs3
 pkgname=${_pkgname}-git
-pkgver=0.0.43.r20607.fb6737b1
+pkgver=0.0.44.r20684.67d37631
 pkgrel=1
 pkgdesc='A Sony PlayStation 3 emulator'
 arch=(x86_64)
@@ -37,6 +37,7 @@ depends=(
   llvm
   miniupnpc
   openal
+  openxr
   pugixml
   protobuf
   qt6-base
@@ -57,8 +58,8 @@ optdepends=(
 )
 makedepends=(
   clang
-  doxygen
   cmake
+  doxygen
   git
   graphviz
   lld
@@ -75,8 +76,10 @@ options=(
 )
 source=(
   "git+${url}.git"
+  qt-orgname.patch
+  qt-translations.patch
   remove-autoupdate.patch
-  translations-path.patch
+  overlay-icons-path.patch
   git+https://github.com/RPCS3/rpcs3_translations.git
   git+https://github.com/RPCS3/soundtouch.git
   git+https://github.com/RPCS3/yaml-cpp.git
@@ -94,8 +97,10 @@ source=(
   fusion::git+https://github.com/xioTechnologies/Fusion.git
 )
 sha256sums=('SKIP'
+            '4b2cea423c216c3aea6638d3020d1b1e18e94a7f74af06228c58741208f11afc'
             'c06392737f4329b6dab7ab4092cdfe3a73b89e70a1b4336301747464087c29fa'
             'e8f43e64757b40508ccb1d312a62f8dec9e6bcb122710106ce1c7180a2852de1'
+            '66c9442fecc8e48bd5731d0500ddf554e054c90135908b934e40d0b87400a318'
             'SKIP'
             'SKIP'
             'SKIP'
@@ -121,8 +126,10 @@ pkgver() {
 prepare() {
   cd "$_pkgname"
 
+  patch -p1 < ../qt-orgname.patch
+  patch -p1 < ../qt-translations.patch
   patch -p1 < ../remove-autoupdate.patch
-  patch -p1 < ../translations-path.patch
+  patch -p1 < ../overlay-icons-path.patch
 
   _submodules=(3rdparty/{cubeb/cubeb,yaml-cpp/yaml-cpp,FAudio,wolfssl/wolfssl,SoundTouch/soundtouch,7zip/7zip,stblib/stb,discord-rpc/discord-rpc,GPUOpen/VulkanMemoryAllocator,fusion/fusion,feralinteractive/feralinteractive,asmjit/asmjit,protobuf/protobuf})
   for _submodule in "${_submodules[@]}"; do
@@ -138,9 +145,9 @@ prepare() {
 build() {
   CC=clang
   CXX=clang++
-  LDFLAGS="${LDFLAGS} -fuse-ld=lld"
+  LD=lld
 
-  export CC CXX LDFLAGS
+  export CC CXX LD
 
   _cmake_default=(
     -Wno-author
@@ -152,10 +159,12 @@ build() {
     -DCMAKE_CXX_COMPILER="${CXX}"
     -DCMAKE_C_FLAGS="${CFLAGS} -DNDEBUG"
     -DCMAKE_CXX_FLAGS="${CXXFLAGS} -DNDEBUG"
+    -DCMAKE_LINKER_TYPE="${LD^^}"
     -DCMAKE_EXE_LINKER_FLAGS="${LDFLAGS}"
     -DCMAKE_MODULE_LINKER_FLAGS="${LDFLAGS}"
     -DCMAKE_SHARED_LINKER_FLAGS="${LDFLAGS}"
   )
+
 
   cmake -S "$_pkgname" -B build -G Ninja \
     "${_cmake_default[@]}" \
@@ -168,6 +177,7 @@ build() {
     -DUSE_SYSTEM_LIBUSB=ON \
     -DUSE_SYSTEM_OPENAL=ON \
     -DUSE_SYSTEM_RTMIDI=ON \
+    -DUSE_SYSTEM_OPENXR=ON \
     -DUSE_SYSTEM_GLSLANG=ON \
     -DUSE_SYSTEM_PUGIXML=ON \
     -DUSE_SYSTEM_PROTOBUF=ON \
