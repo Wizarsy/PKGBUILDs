@@ -75,10 +75,7 @@ options=(
   !emptydirs
   !lto
 )
-source=(
-  "git+${url}.git"
-
-)
+source=("git+${url}.git")
 sha256sums=('SKIP')
 
 pkgver() {

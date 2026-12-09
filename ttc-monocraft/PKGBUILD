@@ -20,10 +20,10 @@ license=(OFL-1.1)
 provides=("$pkgbase")
 conflicts=("$pkgbase")
 source=(
-  "Monocraft-nerd-fonts-patched-${pkgver}.ttc::${url}/releases/download/v${pkgver}/Monocraft-nerd-fonts-patched.ttc"
-  "Monocraft-no-ligatures-${pkgver}.ttc::${url}/releases/download/v${pkgver}/Monocraft-no-ligatures.ttc"
-  "Monocraft-${pkgver}.ttc::${url}/releases/download/v${pkgver}/Monocraft.ttc"
-  https://raw.githubusercontent.com/IdreesInc/Monocraft/refs/heads/main/LICENSE
+  "${pkgbase}-nerd-fonts-patched-${pkgver}.ttc::${url}/releases/download/v${pkgver}/Monocraft-nerd-fonts-patched.ttc"
+  "${pkgbase}-no-ligatures-${pkgver}.ttc::${url}/releases/download/v${pkgver}/Monocraft-no-ligatures.ttc"
+  "${pkgbase}-${pkgver}.ttc::${url}/releases/download/v${pkgver}/Monocraft.ttc"
+  "${pkgbase}-${pkgver}-LICENSE::https://raw.githubusercontent.com/IdreesInc/Monocraft/refs/heads/main/LICENSE"
 )
 sha256sums=('67f88ff9e7c6560f6cf60fb062fd353a72f62dc2654462950c65b63ed53d9754'
             '93ee79ba62b7d0a653dfd90d5c519f949e3ad64ec483046b417f2cc6943831d0'
@@ -34,9 +34,9 @@ package_ttc-monocraft-nerd-fonts-patched() {
   pkgdesc+=' (nerd fonts patched)'
 
   install -Dm644 -t "${pkgdir}/usr/share/licenses/${pkgbase}/" \
-    "${srcdir}/LICENSE"
+    "${srcdir}/${pkgbase}-${pkgver}-LICENSE"
 
-  install -Dm644 "${srcdir}/Monocraft-nerd-fonts-patched-${pkgver}.ttc" \
+  install -Dm644 "${srcdir}/${pkgbase}-nerd-fonts-patched-${pkgver}.ttc" \
     "${pkgdir}/usr/share/fonts/TTC/Monocraft.ttc"
 }
 
@@ -44,16 +44,16 @@ package_ttc-monocraft-no-ligatures() {
   pkgdesc+=' (no ligatures)'
 
   install -Dm644 -t "${pkgdir}/usr/share/licenses/${pkgbase}/" \
-    "${srcdir}/LICENSE"
+    "${srcdir}/${pkgbase}-${pkgver}-LICENSE"
 
-  install -Dm644 "${srcdir}/Monocraft-no-ligatures-${pkgver}.ttc"\
+  install -Dm644 "${srcdir}/${pkgbase}-no-ligatures-${pkgver}.ttc"\
     "${pkgdir}/usr/share/fonts/TTC/Monocraft.ttc"
 }
 
 package_ttc-monocraft() {
   install -Dm644 -t "${pkgdir}/usr/share/licenses/${pkgbase}/" \
-    "${srcdir}/LICENSE"
+    "${srcdir}/${pkgbase}-${pkgver}-LICENSE"
 
-  install -Dm644 "${srcdir}/Monocraft-${pkgver}.ttc" \
+  install -Dm644 "${srcdir}/${pkgbase}-${pkgver}.ttc" \
     "${pkgdir}/usr/share/fonts/TTC/Monocraft.ttc"
 }
